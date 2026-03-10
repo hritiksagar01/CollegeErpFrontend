@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, LayoutDashboard, Users, Calendar, TrendingUp, LogOut } from "lucide-react";
+import { GraduationCap, LayoutDashboard, Users, Calendar, TrendingUp, LogOut, MailQuestion } from "lucide-react";
 import { toast } from "sonner";
 import { User, Session } from "@supabase/supabase-js";
 
@@ -43,6 +43,7 @@ const Layout = () => {
     { path: "/students", label: "Students", icon: Users },
     { path: "/attendance", label: "Attendance", icon: Calendar },
     { path: "/performance", label: "Performance", icon: TrendingUp },
+    { path: "/low-attendance-alerts", label: "Alerts", icon: MailQuestion },
   ];
 
   if (!user) {
@@ -92,8 +93,8 @@ const Layout = () => {
       </main>
       
       {/* Mobile Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t bg-card">
-        <div className="grid grid-cols-4 gap-1 p-2">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t bg-card z-50">
+        <div className="grid grid-cols-5 gap-1 p-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;

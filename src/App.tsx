@@ -9,6 +9,7 @@ import Students from "./pages/Students";
 import AddEditStudent from "./pages/AddEditStudent";
 import Attendance from "./pages/Attendance";
 import Performance from "./pages/Performance";
+import LowAttendanceAlerts from "./pages/LowAttendanceAlerts";
 import Layout from "./components/Layout";
 import NotFound from "./pages/NotFound";
 
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/students/edit/:id" element={<AddEditStudent />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/performance" element={<Performance />} />
+            <Route path="/low-attendance-alerts" element={<LowAttendanceAlerts />} />
           </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
