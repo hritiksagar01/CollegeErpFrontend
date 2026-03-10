@@ -1,7 +1,7 @@
 export interface BackendStudent {
   id: string | number;
   name: string;
-  attendancePercentage: number;
+  attendancePercentage: double;
   email: string;
 }
 

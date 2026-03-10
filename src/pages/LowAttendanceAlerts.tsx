@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Mail, FileText, AlertTriangle, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Mail, FileText, AlertTriangle, RefreshCw, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { sendLowAttendanceEmails, downloadLowAttendancePdf } from "@/services/api";
 import { BackendStudent } from "@/types/backend";
@@ -13,6 +17,11 @@ const LowAttendanceAlerts = () =>
   const [loading, setLoading] = useState(true);
   const [sendingEmails, setSendingEmails] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  
+  // Email Customization State
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [customSubject, setCustomSubject] = useState("Low Attendance Alert");
+  const [customBody, setCustomBody] = useState("Dear {{name}},\n\nThis is a warning regarding your attendance. Your current attendance is {{attendance}}%, which is below the required threshold.\n\nPlease attend classes regularly.\n\nRegards,\nCollege Administration");
 
   const fetchStudents = async () => {
     setLoading(true);
@@ -79,8 +88,9 @@ const LowAttendanceAlerts = () =>
   const handleSendEmails = async () => {
     if (students.length === 0) return toast.info("No students to email.");
     setSendingEmails(true);
+    setIsEmailModalOpen(false);
     try {
-      await sendLowAttendanceEmails(students);
+      await sendLowAttendanceEmails(students, customSubject, customBody);
       toast.success("Emails sent successfully to students with low attendance!");
     } catch (error) {
       console.error(error);
@@ -120,10 +130,50 @@ const LowAttendanceAlerts = () =>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button onClick={handleSendEmails} disabled={sendingEmails}>
-            <Mail className="w-4 h-4 mr-2" />
-            {sendingEmails ? "Sending..." : "Send Alert Emails"}
-          </Button>
+
+          <Dialog open={isEmailModalOpen} onOpenChange={setIsEmailModalOpen}>
+            <DialogTrigger asChild>
+              <Button disabled={sendingEmails}>
+                <Mail className="w-4 h-4 mr-2" />
+                {sendingEmails ? "Sending..." : "Setup Emails"}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle>Customize Alert Email</DialogTitle>
+                <DialogDescription>
+                  Review or edit the email that will be sent to {students.length} students. Use {"{{name}}"} and {"{{attendance}}"} as dynamic variables.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="subject">Subject</Label>
+                  <Input
+                    id="subject"
+                    value={customSubject}
+                    onChange={(e) => setCustomSubject(e.target.value)}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="body">Email Body (Template)</Label>
+                  <Textarea
+                    id="body"
+                    className="min-h-[150px]"
+                    value={customBody}
+                    onChange={(e) => setCustomBody(e.target.value)}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsEmailModalOpen(false)}>Cancel</Button>
+                <Button onClick={handleSendEmails} disabled={sendingEmails || students.length === 0}>
+                  <Mail className="w-4 h-4 mr-2" />
+                  Send to {students.length} Students
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <Button variant="secondary" onClick={handleDownloadPdf} disabled={downloadingPdf}>
             <FileText className="w-4 h-4 mr-2" />
             {downloadingPdf ? "Generating..." : "Download Report"}
